@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block titulo %}Ayuda · Reparto de cuenta · Moure v2{% endblock %}
+
+{% block contenido %}
+<div class="mx-auto max-w-5xl space-y-5">
+
+  {# Cabecera de la página #}
+  <header class="rounded-2xl border border-vino-100 bg-white p-6 shadow-card sm:p-8">
+    <span class="inline-flex items-center gap-1.5 rounded-full bg-vino-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-vino-800">
+      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"/>
+      </svg>
+      Guía de uso
+    </span>
+    <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-stone-900 sm:text-3xl">Ayuda</h1>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-stone-600 sm:text-base">
+      Todo lo necesario para entender y usar la calculadora de reparto de cuenta: qué significa cada dato,
+      cómo funcionan los dos modos de cálculo, cómo leer el resultado y la comparativa, y cómo se gestionan
+      el historial en MySQL/MariaDB y la exportación a CSV.
+    </p>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <a href="{{ url_for('index') }}#calculadora" class="inline-flex items-center gap-1.5 rounded-xl bg-vino-800 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-vino-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vino-700">
+        Ir a la calculadora
+      </a>
+      <a href="{{ url_for('index') }}#historial" class="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-bold text-stone-700 shadow-sm transition hover:border-vino-300 hover:text-vino-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vino-700">
+        Ver el historial
+      </a>
+    </div>
+  </header>
+
+  {# Índice rápido #}
+  <nav aria-label="Índice de la ayuda" class="rounded-2xl border border-stone-200 bg-white p-5 shadow-card sm:p-6">
+    <h2 class="text-base font-bold tracking-tight text-stone-900">Índice rápido</h2>
+    <ol class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+      <li>
+        <a href="#datos-cena" class="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 text-stone-700 transition hover:border-vino-300 hover:bg-vino-50/60 hover:text-vino-900">
+          <span class="mt-0.5 font-mono text-[11px] font-bold text-vino-700">1</span>
+          <span><span class="font-semibold">Cabecera y datos de la cena</span><span class="block text-xs text-stone-500">Cuenta total, vino incluido y bebedores en vivo</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#modos" class="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 text-stone-700 transition hover:border-vino-300 hover:bg-vino-50/60 hover:text-vino-900">
+          <span class="mt-0.5 font-mono text-[11px] font-bold text-vino-700">2</span>
+          <span><span class="font-semibold">Modos de cálculo</span><span class="block text-xs text-stone-500">Corregido y Moure V1 · Ajustado V1</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#casos-limite" class="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 text-stone-700 transition hover:border-vino-300 hover:bg-vino-50/60 hover:text-vino-900">
+          <span class="mt-0.5 font-mono text-[11px] font-bold text-vino-700">3</span>
+          <span><span class="font-semibold">Casos límite y validaciones</span><span class="block text-xs text-stone-500">Botones de prueba y errores acumulados (HTTP 400)</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#resultado" class="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 text-stone-700 transition hover:border-vino-300 hover:bg-vino-50/60 hover:text-vino-900">
+          <span class="mt-0.5 font-mono text-[11px] font-bold text-vino-700">4</span>
+          <span><span class="font-semibold">Resultado y desglose</span><span class="block text-xs text-stone-500">Por grupos, por conceptos y persona a persona</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#comparativa" class="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 text-stone-700 transition hover:border-vino-300 hover:bg-vino-50/60 hover:text-vino-900">
+          <span class="mt-0.5 font-mono text-[11px] font-bold text-vino-700">5</span>
+          <span><span class="font-semibold">Comparativa y fórmulas</span><span class="block text-xs text-stone-500">Moure V1 vs corregido y «Cómo se calcula»</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#historial" class="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 text-stone-700 transition hover:border-vino-300 hover:bg-vino-50/60 hover:text-vino-900">
+          <span class="mt-0.5 font-mono text-[11px] font-bold text-vino-700">6</span>
+          <span><span class="font-semibold">Historial en MySQL/MariaDB</span><span class="block text-xs text-stone-500">Guardar, /?ver=&lt;id&gt;, Ver y Eliminar en cascada</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#csv" class="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 text-stone-700 transition hover:border-vino-300 hover:bg-vino-50/60 hover:text-vino-900">
+          <span class="mt-0.5 font-mono text-[11px] font-bold text-vino-700">7</span>
+          <span><span class="font-semibold">Exportación CSV</span><span class="block text-xs text-stone-500">UTF-8 con BOM, separador «;» y coma decimal</span></span>
+        </a>
+      </li>
+      <li>
+        <a href="#sin-bd" class="flex items-start gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 text-stone-700 transition hover:border-vino-300 hover:bg-vino-50/60 hover:text-vino-900">
+          <span class="mt-0.5 font-mono text-[11px] font-bold text-vino-700">8</span>
+          <span><span class="font-semibold">Contingencia sin base de datos</span><span class="block text-xs text-stone-500">La calculadora sigue operativa y sin errores 500</span></span>
+        </a>
+      </li>
+    </ol>
+  </nav>
+
+  {# 1. Cabecera y datos de la cena #}
+  <section id="datos-cena" class="scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-5 shadow-card sm:p-6" aria-labelledby="titulo-datos-cena">
+    <h2 id="titulo-datos-cena" class="text-lg font-bold tracking-tight text-stone-900">1. Cabecera y datos de la cena</h2>
+    <p class="mt-2 text-sm leading-relaxed text-stone-600">
+      La cabecera fija la marca y la navegación principal (Calculadora, Comparativa, Historial, Ayuda y Exportar CSV).
+      Debajo, el formulario de la calculadora viene precargado con el caso del ejercicio:
+      <strong class="font-semibold text-stone-800">6 comensales, 2 no bebedores, 80 € de cuenta y 20 € de vino</strong>.
+    </p>
+
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+        <h3 class="text-sm font-bold text-stone-900">Cuenta total</h3>
+        <p class="mt-1 text-sm leading-relaxed text-stone-600">
+          Es el importe completo de la cuenta (<code class="rounded bg-white px-1 py-0.5 font-mono text-xs text-vino-800">total_cuenta</code>),
+          <strong class="font-semibold text-stone-800">con el vino ya incluido</strong>. No hay que sumar el vino aparte.
+        </p>
+      </div>
+      <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+        <h3 class="text-sm font-bold text-stone-900">Vino incluido</h3>
+        <p class="mt-1 text-sm leading-relaxed text-stone-600">
+          Es la parte de esa cuenta que corresponde al vino (<code class="rounded bg-white px-1 py-0.5 font-mono text-xs text-vino-800">precio_vino</code>).
+          Debe ser un importe no negativo y no puede superar la cuenta total.
+        </p>
+      </div>
+      <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+        <h3 class="text-sm font-bold text-stone-900">Comensales, bebedores y no bebedores</h3>
+        <p class="mt-1 text-sm leading-relaxed text-stone-600">
+          <strong class="font-semibold text-stone-800">Bebedores = comensales − no bebedores</strong>.
+          El formulario recalcula ese número en vivo mientras escribes. Debe haber al menos 1 comensal y 1 bebedor de vino.
+        </p>
+      </div>
+      <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+        <h3 class="text-sm font-bold text-stone-900">Formato de importes y límites</h3>
+        <p class="mt-1 text-sm leading-relaxed text-stone-600">
+          Admite coma o punto decimal y separador de miles (<code class="rounded bg-white px-1 py-0.5 font-mono text-xs">80</code>,
+          <code class="rounded bg-white px-1 py-0.5 font-mono text-xs">80,50</code>,
+          <code class="rounded bg-white px-1 py-0.5 font-mono text-xs">1.234,56</code>).
+          Máximo 99.999.999,99 € y 500 comensales; título hasta 120 caracteres y notas hasta 500.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {# 2. Modos de cálculo #}
+  <section id="modos" class="scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-5 shadow-card sm:p-6" aria-labelledby="titulo-modos">
+    <h2 id="titulo-modos" class="text-lg font-bold tracking-tight text-stone-900">2. Modos de cálculo</h2>
+    <p class="mt-2 text-sm leading-relaxed text-stone-600">
+      El selector <strong class="font-semibold text-stone-800">Modo de cálculo</strong> decide cómo se redondean las cuotas.
+      Ambos modos parten de la misma base: la comida se reparte entre todos los comensales y el vino solo entre quienes beben vino.
+    </p>
+
+    <div class="mt-4 grid gap-3 lg:grid-cols-2">
+      <article class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-emerald-900">
+          <span class="grid h-5 w-5 place-items-center rounded-full bg-emerald-600 text-[11px] font-extrabold text-white" aria-hidden="true">✓</span>
+          Corregido (recomendado, exacto)
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-stone-700">
+          Resta el vino al total, reparte la comida entre todos y el vino entre los bebedores. Cada cuota se
+          <strong class="font-semibold text-stone-900">trunca a céntimos</strong> y los céntimos sobrantes se reparten
+          <strong class="font-semibold text-stone-900">de uno en uno</strong> (primero los de la comida y después los del vino,
+          empezando por las primeras personas). Si hacen falta, aparece la línea
+          <em class="font-semibold not-italic text-stone-800">«Ajuste de céntimos residuales»</em>.
+        </p>
+        <p class="mt-2 rounded-lg bg-white/80 px-3 py-2 text-xs font-semibold text-emerald-900">
+          Resultado: la suma de los pagos coincide siempre con la cuenta (descuadre 0,00 €).
+        </p>
+      </article>
+
+      <article class="rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+        <h3 class="flex items-center gap-2 text-sm font-bold text-amber-900">
+          <span class="grid h-5 w-5 place-items-center rounded-full bg-amber-600 text-[11px] font-extrabold text-white" aria-hidden="true">V1</span>
+          Moure V1 · Ajustado V1
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-stone-700">
+          Resta el vino al total <strong class="font-semibold text-stone-900">antes de repartir la comida</strong>
+          (<code class="rounded bg-white px-1 py-0.5 font-mono text-xs">comida = total − vino</code>), reparte la comida entre todos
+          y el vino solo entre los bebedores. Cada cuota se redondea a 2 decimales con
+          <code class="rounded bg-white px-1 py-0.5 font-mono text-xs">ROUND_HALF_UP</code> y no se reparten los céntimos sobrantes.
+        </p>
+        <p class="mt-2 rounded-lg bg-white/80 px-3 py-2 text-xs font-semibold text-amber-900">
+          Resultado: puede aparecer un pequeño descuadre de redondeo (positivo o negativo); se muestra siempre junto al modo corregido en la comparativa.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  {# 3. Casos límite y validaciones #}
+  <section id="casos-limite" class="scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-5 shadow-card sm:p-6" aria-labelledby="titulo-casos-limite">
+    <h2 id="titulo-casos-limite" class="text-lg font-bold tracking-tight text-stone-900">3. Casos límite y pruebas de validación</h2>
+    <p class="mt-2 text-sm leading-relaxed text-stone-600">
+      Los botones de <strong class="font-semibold text-stone-800">Casos límite y pruebas</strong> rellenan el formulario y lo envían al instante
+      (sin guardar nada en el historial). Los verdes son casos válidos y los rojos lanzan las validaciones.
+    </p>
+
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+        <h3 class="text-sm font-bold text-emerald-900">Botones válidos (verdes)</h3>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-stone-700">
+          <li>Cena estándar, todos beben vino, sin vino en la mesa, todo es vino y un solo bebedor.</li>
+          <li>Céntimos rebeldes (3 comensales, 1 sin vino, 50 € y 10 € de vino) para ver el ajuste de céntimos.</li>
+          <li>Moure V1 ajustado para probar el otro modo de cálculo.</li>
+        </ul>
+      </div>
+      <div class="rounded-xl border border-red-200 bg-red-50/50 p-4">
+        <h3 class="text-sm font-bold text-red-900">Botones de error (rojos)</h3>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed text-stone-700">
+          <li>0 comensales, 0 bebedores, no bebedores &gt; comensales, vino &gt; cuenta e importe negativo.</li>
+          <li>Todas las validaciones se <strong class="font-semibold text-stone-900">acumulan</strong>: si hay varios errores, se muestran todos juntos en una lista.</li>
+          <li>Con errores no se calcula ni se guarda nada; la respuesta es <strong class="font-semibold text-stone-900">HTTP 400</strong> conservando lo escrito en el formulario.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {# 4. Resultado y desglose #}
+  <section id="resultado" class="scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-5 shadow-card sm:p-6" aria-labelledby="titulo-resultado">
+    <h2 id="titulo-resultado" class="text-lg font-bold tracking-tight text-stone-900">4. Resultado y desglose</h2>
+    <p class="mt-2 text-sm leading-relaxed text-stone-600">
+      Al calcular un reparto válido se muestran varias capas de información para poder auditarlo:
+    </p>
+
+    <div class="mt-4 space-y-3">
+      <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+        <h3 class="text-sm font-bold text-stone-900">Resumen por grupos</h3>
+        <p class="mt-1 text-sm leading-relaxed text-stone-600">
+          Indica cuánto paga <strong class="font-semibold text-stone-800">cada bebedor</strong> y
+          <strong class="font-semibold text-stone-800">cada no bebedor</strong>, el total repartido y el descuadre frente a la cuenta.
+          Un aviso en tono esmeralda indica «Cuadra al céntimo»; si hay diferencia, aparece un aviso ámbar con «Descuadre de X €».
+        </p>
+      </div>
+      <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+        <h3 class="text-sm font-bold text-stone-900">Desglose por conceptos y columna Diferencia</h3>
+        <p class="mt-1 text-sm leading-relaxed text-stone-600">
+          Cada fila es un concepto (<code class="rounded bg-white px-1 py-0.5 font-mono text-xs">Comida (reparto entre todos)</code>,
+          <code class="rounded bg-white px-1 py-0.5 font-mono text-xs">Vino (solo entre bebedores)</code>,
+          <code class="rounded bg-white px-1 py-0.5 font-mono text-xs">Ajuste de céntimos residuales</code> en corregido;
+          <code class="rounded bg-white px-1 py-0.5 font-mono text-xs">Comida sin vino (ajuste V1)</code> y
+          <code class="rounded bg-white px-1 py-0.5 font-mono text-xs">Vino (solo bebedores · V1)</code> en Moure V1) con lo que paga cada grupo.
+        </p>
+        <p class="mt-2 text-sm leading-relaxed text-stone-600">
+          La columna <strong class="font-semibold text-stone-800">Diferencia</strong> (<code class="rounded bg-white px-1 py-0.5 font-mono text-xs">diferencia_redondeo</code>)
+          es lo cobrado en esa línea menos lo que ese concepto aporta realmente a la cuenta. La suma de todas las diferencias
+          es igual al <strong class="font-semibold text-stone-800">descuadre</strong> del reparto. En corregido, las diferencias
+          negativas del truncado se compensan con la línea de ajuste; en Moure V1 reflejan el redondeo de cada cuota.
+        </p>
+      </div>
+      <div class="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
+        <h3 class="text-sm font-bold text-stone-900">Desglose individual por comensal</h3>
+        <p class="mt-1 text-sm leading-relaxed text-stone-600">
+          Las primeras <code class="rounded bg-white px-1 py-0.5 font-mono text-xs">num_bebedores</code> personas (Persona 1 …
+          Persona B) beben vino y el resto no. Se muestra el importe de cada una
+          (<span class="font-mono text-xs">Persona 1 (vino): 15,00 €</span>,
+          <span class="font-mono text-xs">Persona 5 (sin vino): 10,00 €</span>, etc.) y, en corregido, el ajuste de céntimos
+          cuando le corresponde. Todos los cálculos usan <code class="rounded bg-white px-1 py-0.5 font-mono text-xs">Decimal</code>, nunca <code class="rounded bg-white px-1 py-0.5 font-mono text-xs">float</code>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {# 5. Comparativa y fórmulas #}
+  <section id="comparativa" class="scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-5 shadow-card sm:p-6" aria-labelledby="titulo-comparativa-ayuda">
+    <h2 id="titulo-comparativa-ayuda" class="text-lg font-bold tracking-tight text-stone-900">5. Comparativa V1 vs corregido y fórmulas</h2>
+    <p class="mt-2 text-sm leading-relaxed text-stone-600">
+      La tarjeta <strong class="font-semibold text-stone-800">«Comparativa: Moure V1 vs corregido»</strong> calcula los dos modos
+      con los mismos datos y muestra, fila a fila, cuánto paga cada bebedor, cuánto paga cada no bebedor, el total repartido y el
+      descuadre frente a la cuenta, con la columna de diferencia entre ambos métodos. Si Moure V1 tiene un descuadre de redondeo,
+      se explica en un aviso ámbar; si cuadra al céntimo, en un aviso esmeralda.
+    </p>
+
+    <div class="mt-4 rounded-xl border border-amber-100 bg-amber-50/50 p-4">
+      <h3 class="text-sm font-bold text-amber-900">Fórmulas comunes («Cómo se calcula»)</h3>
+      <div class="mt-2 space-y-1 font-mono text-[12.5px] leading-relaxed text-stone-800">
+        <p>comida = total − precio_vino</p>
+        <p>comida_persona = comida / comensales</p>
+        <p>vino_bebedor = precio_vino / bebedores</p>
+        <p>bebedor = comida_persona + vino_bebedor</p>
+        <p>no bebedor = comida_persona</p>
+      </div>
+      <p class="mt-2 text-xs leading-relaxed text-stone-600">
+        La única diferencia entre modos está en el redondeo: Moure V1 · Ajustado V1 redondea cada cuota a 2 decimales
+        (<code class="rounded bg-white px-1 py-0.5 font-mono text-[11px]">ROUND_HALF_UP</code>) sin repartir los céntimos sobrantes;
+        corregido trunca cada cuota a céntimos y reparte los sobrantes de uno en uno hasta cuadrar la cuenta.
+      </p>
+    </div>
+  </section>
+
+  {# 6. Historial en MySQL/MariaDB #}
+  <section id="historial" class="scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-5 shadow-card sm:p-6" aria-labelledby="titulo-historial-ayuda">
+    <h2 id="titulo-historial-ayuda" class="text-lg font-bold tracking-tight text-stone-900">6. Persistencia en MySQL/MariaDB</h2>
+    <p class="mt-2 text-sm leading-relaxed text-stone-600">
+      Si marcas <strong class="font-semibold text-stone-800">«Guardar la cena en el historial»</strong> antes de calcular, la cena
+      y sus líneas de desglose se guardan en MySQL/MariaDB (por defecto <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">127.0.0.1:3308</code>,
+      base de datos <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">reparto_cuenta_moure</code>, tablas
+      <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">cenas</code> y <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">desglose_cenas</code>;
+      todo configurable en <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">.env</code>).
+    </p>
+
+    <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-stone-600">
+      <li><strong class="font-semibold text-stone-800">Patrón PRG:</strong> tras guardar se redirige con HTTP 302 a
+        <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">/?ver=&lt;id&gt;#resultado</code> para evitar duplicados al recargar.</li>
+      <li><strong class="font-semibold text-stone-800">Historial:</strong> tabla con las últimas <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">HISTORIAL_MAX</code> cenas
+        (50 por defecto), su desglose guardado desplegable y el descuadre recalculado.</li>
+      <li><strong class="font-semibold text-stone-800">Ver:</strong> recarga la cena en el resultado y en el formulario mediante <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">/?ver=&lt;id&gt;</code>.</li>
+      <li><strong class="font-semibold text-stone-800">Eliminar:</strong> envía un POST con confirmación y borra la cena y su desglose
+        en cascada (<code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">ON DELETE CASCADE</code>).</li>
+      <li>El esquema se crea de forma idempotente importando <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">schema.sql</code> desde phpMyAdmin o consola.</li>
+    </ul>
+  </section>
+
+  {# 7. Exportación CSV #}
+  <section id="csv" class="scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-5 shadow-card sm:p-6" aria-labelledby="titulo-csv">
+    <h2 id="titulo-csv" class="text-lg font-bold tracking-tight text-stone-900">7. Exportación CSV</h2>
+    <p class="mt-2 text-sm leading-relaxed text-stone-600">
+      El botón <strong class="font-semibold text-stone-800">Exportar CSV</strong> (o <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">GET /api/export.csv</code>)
+      descarga todo el historial (hasta <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">HISTORIAL_MAX</code> cenas) con formato pensado para Excel/Calc:
+    </p>
+    <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-stone-600">
+      <li>Codificación <strong class="font-semibold text-stone-800">UTF-8 con BOM</strong> para que Excel reconozca los acentos.</li>
+      <li>Separador <strong class="font-semibold text-stone-800">punto y coma (<code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">;</code>)</strong>, saltos <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">\r\n</code> y <strong class="font-semibold text-stone-800">coma decimal</strong> (<span class="font-mono text-xs">15,00</span>).</li>
+      <li>Fecha en formato <span class="font-mono text-xs">dd/mm/aaaa hh:mm</span> y columnas calculadas recalculadas con la lógica actual
+        (si una fila editada a mano en phpMyAdmin ya no es válida, esas columnas quedan vacías sin romper la exportación).</li>
+      <li>Cabecera <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">Content-Disposition: attachment</code> con nombre
+        <span class="font-mono text-xs">historial_reparto_cuenta_AAAAMMDD_HHMMSS.csv</span> y <code class="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs">Cache-Control: no-store</code>.</li>
+      <li>Si no hay base de datos disponible, <strong class="font-semibold text-stone-800">no devuelve un CSV roto ni un 500</strong>:
+        devuelve la página con el aviso de base de datos y estado <strong class="font-semibold text-stone-800">HTTP 503</strong>.</li>
+    </ul>
+  </section>
+
+  {# 8. Contingencia sin base de datos #}
+  <section id="sin-bd" class="scroll-mt-24 rounded-2xl border border-amber-200 bg-amber-50/40 p-5 shadow-card sm:p-6" aria-labelledby="titulo-sin-bd">
+    <h2 id="titulo-sin-bd" class="text-lg font-bold tracking-tight text-amber-950">8. Contingencia sin base de datos</h2>
+    <p class="mt-2 text-sm leading-relaxed text-amber-950/90">
+      Cualquier error de MySQL/MariaDB se trata como un estado esperado, nunca como un error 500 crudo:
+    </p>
+    <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-amber-950/90">
+      <li><strong class="font-semibold">La calculadora y la comparativa siguen funcionando</strong>, porque son cálculo puro en Python.</li>
+      <li>En la parte superior aparece un aviso claro <strong class="font-semibold">«Base de datos no disponible»</strong> con el motivo traducido
+        al español, el detalle técnico plegable y tres pasos para resolverlo (arrancar el servicio, importar <code class="rounded bg-white/80 px-1 py-0.5 font-mono text-xs">schema.sql</code> y revisar <code class="rounded bg-white/80 px-1 py-0.5 font-mono text-xs">.env</code>).</li>
+      <li>El historial muestra un estado explicativo en lugar de una tabla vacía o rota.</li>
+      <li>Al intentar guardar se muestra el resultado igualmente con un aviso de que no se ha podido guardar.</li>
+      <li>Al eliminar o cargar una cena (<code class="rounded bg-white/80 px-1 py-0.5 font-mono text-xs">?ver=</code>) se redirige o renderiza con un aviso amable.</li>
+      <li><code class="rounded bg-white/80 px-1 py-0.5 font-mono text-xs">GET /api/export.csv</code> responde con estado 503 y la página de aviso.</li>
+    </ul>
+  </section>
+
+</div>
+{% endblock %}

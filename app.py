@@ -3,6 +3,7 @@
 Rutas
 -----
 GET  /                          Formulario precargado, comparativa e historial.
+GET  /ayuda                     Guía de uso de la aplicación.
 POST /calcular                  Calcula el reparto y, opcionalmente, lo guarda.
 POST /cenas/<id>/eliminar       Borra una cena del historial.
 GET  /api/export.csv            Descarga el historial en CSV (UTF-8 con BOM, «;»).
@@ -406,6 +407,11 @@ def index():
         aviso_db=aviso_db,
         cena_cargada=cena_cargada,
     )
+
+
+@app.get("/ayuda")
+def ayuda():
+    return render_template("ayuda.html")
 
 
 @app.post("/calcular")

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Reparto de cuenta · Moure v2{% endblock %}</title>
-  <meta name="description" content="Calculadora del reparto de cuenta (ejercicio de Brais Moure, versión 2): comensales, bebedores y no bebedores de vino, cuenta total y precio del vino. Compara el borrador V1 con el reparto corregido y guarda el historial en MySQL.">
+  <meta name="description" content="Calculadora del reparto de cuenta (ejercicio de Brais Moure, versión 2): comensales, bebedores y no bebedores de vino, cuenta total y precio del vino. Compara el modo Moure V1 · Ajustado V1 con el reparto corregido y guarda el historial en MySQL.">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%239e2243'/%3E%3Cpath d='M32 22h36l-4 26c-1.5 9-7 14-14 14s-12.5-5-14-14z' fill='%23fff'/%3E%3Cpath d='M50 62v16M38 82h24' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
 
@@ -62,6 +62,7 @@
         <a href="{{ url_for('index') }}#calculadora" class="hidden rounded-lg px-2.5 py-1.5 transition hover:bg-stone-200/60 hover:text-stone-900 sm:inline-block">Calculadora</a>
         <a href="{{ url_for('index') }}#comparativa" class="hidden rounded-lg px-2.5 py-1.5 transition hover:bg-stone-200/60 hover:text-stone-900 md:inline-block">Comparativa</a>
         <a href="{{ url_for('index') }}#historial" class="rounded-lg px-2.5 py-1.5 transition hover:bg-stone-200/60 hover:text-stone-900">Historial</a>
+        <a href="{{ url_for('ayuda') }}" class="rounded-lg px-2.5 py-1.5 transition {% if request.endpoint == 'ayuda' %}bg-vino-50 font-semibold text-vino-800{% else %}hover:bg-stone-200/60 hover:text-stone-900{% endif %}"{% if request.endpoint == 'ayuda' %} aria-current="page"{% endif %}>Ayuda</a>
         <a href="{{ url_for('exportar_csv') }}" class="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-stone-700 shadow-sm transition hover:border-vino-300 hover:text-vino-800 sm:px-3">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/>
@@ -112,6 +113,8 @@
         <a class="transition hover:text-vino-700" href="{{ url_for('index') }}#comparativa">V1 vs corregido</a>
         <span aria-hidden="true">·</span>
         <a class="transition hover:text-vino-700" href="{{ url_for('index') }}#historial">Historial</a>
+        <span aria-hidden="true">·</span>
+        <a class="transition hover:text-vino-700" href="{{ url_for('ayuda') }}">Ayuda</a>
         <span aria-hidden="true">·</span>
         <a class="transition hover:text-vino-700" href="{{ url_for('exportar_csv') }}">Exportar CSV</a>
       </p>
