@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Reparto de cuenta · Moure v2{% endblock %}</title>
+  <meta name="description" content="Calculadora del reparto de cuenta (ejercicio de Brais Moure, versión 2): comensales, bebedores y no bebedores de vino, cuenta total y precio del vino. Compara el borrador V1 con el reparto corregido y guarda el historial en MySQL.">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%239e2243'/%3E%3Cpath d='M32 22h36l-4 26c-1.5 9-7 14-14 14s-12.5-5-14-14z' fill='%23fff'/%3E%3Cpath d='M50 62v16M38 82h24' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <!-- Tailwind CSS vía CDN (para producción se puede compilar localmente; ver README) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vino: {
+              50: '#fdf3f5', 100: '#fbe7eb', 200: '#f6cdd6', 300: '#eda6b6',
+              400: '#e1748f', 500: '#d24a6c', 600: '#bc2f56', 700: '#9e2243',
+              800: '#84203c', 900: '#711e37', 950: '#3f0c1b'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(28, 25, 23, 0.04), 0 10px 28px -14px rgba(28, 25, 23, 0.16)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-stone-50 font-sans text-stone-800 antialiased selection:bg-vino-100 selection:text-vino-900">
+  <a href="#contenido" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-vino-800 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">Saltar al contenido</a>
+
+  <div class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[460px] bg-gradient-to-b from-vino-50 via-stone-50 to-stone-50" aria-hidden="true"></div>
+
+  <header class="sticky top-0 z-30 border-b border-stone-200/70 bg-stone-50/85 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <a href="{{ url_for('index') }}" class="group flex items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vino-700">
+        <span class="grid h-10 w-10 place-items-center rounded-xl bg-vino-800 text-white shadow-sm transition group-hover:bg-vino-900">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3h8l-.8 6.2A3.6 3.6 0 0 1 12 12.4a3.6 3.6 0 0 1-3.2-3.2L8 3Z"/>
+            <path d="M12 12.4V21"/><path d="M8 21h8"/>
+          </svg>
+        </span>
+        <span class="leading-tight">
+          <span class="block text-sm font-bold tracking-tight text-stone-900 sm:text-[15px]">Reparto de cuenta</span>
+          <span class="block text-[10px] font-bold uppercase tracking-[0.14em] text-vino-700">Moure · versión 2</span>
+        </span>
+      </a>
+
+      <nav class="flex items-center gap-1 text-sm font-medium text-stone-600" aria-label="Navegación principal">
+        <a href="{{ url_for('index') }}#calculadora" class="hidden rounded-lg px-2.5 py-1.5 transition hover:bg-stone-200/60 hover:text-stone-900 sm:inline-block">Calculadora</a>
+        <a href="{{ url_for('index') }}#comparativa" class="hidden rounded-lg px-2.5 py-1.5 transition hover:bg-stone-200/60 hover:text-stone-900 md:inline-block">Comparativa</a>
+        <a href="{{ url_for('index') }}#historial" class="rounded-lg px-2.5 py-1.5 transition hover:bg-stone-200/60 hover:text-stone-900">Historial</a>
+        <a href="{{ url_for('exportar_csv') }}" class="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-stone-700 shadow-sm transition hover:border-vino-300 hover:text-vino-800 sm:px-3">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+          </svg>
+          <span class="hidden sm:inline">Exportar CSV</span><span class="sm:hidden">CSV</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" class="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mb-5 space-y-2" role="status" aria-live="polite">
+          {% for categoria, mensaje in messages %}
+            {% if categoria == 'success' %}
+              {% set clases = 'border-emerald-200 bg-emerald-50 text-emerald-900' %}
+            {% elif categoria == 'error' %}
+              {% set clases = 'border-red-200 bg-red-50 text-red-900' %}
+            {% elif categoria == 'warning' %}
+              {% set clases = 'border-amber-200 bg-amber-50 text-amber-900' %}
+            {% else %}
+              {% set clases = 'border-sky-200 bg-sky-50 text-sky-900' %}
+            {% endif %}
+            <div class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-sm {{ clases }}">
+              <svg class="mt-0.5 h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z"/>
+              </svg>
+              <p class="flex-1 leading-relaxed">{{ mensaje }}</p>
+              <button type="button" onclick="this.parentElement.remove()" class="-mr-1 rounded-md p-1 opacity-60 transition hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-current" aria-label="Cerrar aviso">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-stone-200 bg-white/60">
+    <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <p>Ejercicio «Reparto de cuenta · Versión 2» · Python 3 + Flask + MySQL/MariaDB + Tailwind CSS</p>
+      <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <a class="transition hover:text-vino-700" href="{{ url_for('index') }}#calculadora">Calculadora</a>
+        <span aria-hidden="true">·</span>
+        <a class="transition hover:text-vino-700" href="{{ url_for('index') }}#comparativa">V1 vs corregido</a>
+        <span aria-hidden="true">·</span>
+        <a class="transition hover:text-vino-700" href="{{ url_for('index') }}#historial">Historial</a>
+        <span aria-hidden="true">·</span>
+        <a class="transition hover:text-vino-700" href="{{ url_for('exportar_csv') }}">Exportar CSV</a>
+      </p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
