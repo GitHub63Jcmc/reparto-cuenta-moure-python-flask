@@ -1,6 +1,6 @@
 # Reparto de cuenta · Moure v2
 
-Aplicación web en **Flask + Jinja2 + Tailwind CSS + MySQL/MariaDB** para repartir una cuenta de restaurante entre comensales que beben vino y comensales que no, comparar el borrador original de Brais Moure (**V1**, con su fallo de lógica) con el reparto **corregido** que cuadra al céntimo, y guardar cada cena en un historial persistente.
+Aplicación web en **Flask + Jinja2 + Tailwind CSS + MySQL/MariaDB** para repartir una cuenta de restaurante entre comensales que beben vino y comensales que no, comparar el modo **Moure V1 · Ajustado V1** con el reparto **corregido** que cuadra al céntimo, y guardar cada cena en un historial persistente.
 
 > Ejercicio «Reparto de cuenta · Versión 2»: un grupo cena y paga `total_cuenta` €, de los cuales `precio_vino` € corresponden al vino que solo beben `num_comensales − num_no_bebedores` personas. El resultado debe mostrar el desglose de cada persona y sumar exactamente la cuenta.
 
@@ -8,7 +8,7 @@ Aplicación web en **Flask + Jinja2 + Tailwind CSS + MySQL/MariaDB** para repart
 
 ## Índice
 
-- [El fallo del borrador V1, en un vistazo](#el-fallo-del-borrador-v1-en-un-vistazo)
+- [Moure V1 (Ajustado V1) frente a corregido](#moure-v1-ajustado-v1-frente-a-corregido)
 - [Puesta en marcha](#puesta-en-marcha)
 - [Cómo se usa la web](#cómo-se-usa-la-web)
 - [Reglas de cálculo y validaciones](#reglas-de-cálculo-y-validaciones)
@@ -24,28 +24,31 @@ Aplicación web en **Flask + Jinja2 + Tailwind CSS + MySQL/MariaDB** para repart
 
 ---
 
-## El fallo del borrador V1, en un vistazo
+## Moure V1 (Ajustado V1) frente a corregido
 
 Caso por defecto de la aplicación: **6 comensales, 2 no bebedores (4 beben vino), cuenta 80 €, vino 20 €**.
 
-### Modo `moure_v1` (borrador, a propósito con el fallo)
+### Modo `moure_v1` (Moure V1 · Ajustado V1)
 
 ```
-cuota        = total_cuenta / num_comensales      = 80 / 6 = 13,333… → 13,33 €
-vino_persona = precio_vino / num_bebedores        = 20 / 4 = 5,00 €
-bebedor      = cuota + vino_persona               = 18,33 €
-no_bebedor   = cuota                              = 13,33 €
+comida_total   = total_cuenta − precio_vino        = 80 − 20 = 60 €
+comida_persona = comida_total / num_comensales     = 60 / 6  = 10,00 €
+vino_bebedor   = precio_vino / num_bebedores       = 20 / 4  = 5,00 €
+bebedor        = comida_persona + vino_bebedor     = 15,00 €
+no_bebedor     = comida_persona                    = 10,00 €
 ```
+
+Cada cuota se redondea a 2 decimales (`ROUND_HALF_UP`) y no se reparten los céntimos sobrantes.
 
 | Concepto | Bebedores (4) | No bebedores (2) | Diferencia | Total línea |
 |---|---:|---:|---:|---:|
-| Cuenta a partes iguales (total / comensales) | 53,32 € | 26,66 € | −0,02 € | 79,98 € |
-| Vino sumado a los bebedores (precio_vino / bebedores) | 20,00 € | 0,00 € | +20,00 € | 20,00 € |
-| **Total repartido** | | | **+19,98 €** | **99,98 €** |
+| Comida sin vino (ajuste V1) | 40,00 € | 20,00 € | 0,00 € | 60,00 € |
+| Vino (solo bebedores · V1) | 20,00 € | 0,00 € | 0,00 € | 20,00 € |
+| **Total repartido** | | | **0,00 €** | **80,00 €** |
 
-- Cada bebedor paga **18,33 €** y cada no bebedor **13,33 €**.
-- La suma de todos los pagos es **99,98 €** para una cuenta de **80,00 €**: sobran **19,98 €**.
-- **¿Por qué?** `total_cuenta` ya incluye el vino. V1 reparte el total completo entre todos (los bebedores ya pagan su parte del vino dentro de la cuota) y después **vuelve a sumar el vino** a los bebedores: el vino se cobra dos veces (+20,00 €), menos 2 céntimos que se pierden al redondear la cuota a 13,33 € (−0,02 €).
+- Cada bebedor paga **15,00 €** y cada no bebedor **10,00 €**.
+- En este caso las divisiones son exactas y la suma de todos los pagos coincide con la cuenta: **descuadre 0,00 €**.
+- Cuando las divisiones no son exactas, cada cuota se redondea a 2 decimales sin repartir los céntimos sobrantes, por lo que puede aparecer un pequeño descuadre de redondeo (positivo o negativo). Ejemplo: 3 comensales, 1 no bebedor (2 beben vino), cuenta 50 € y vino 10 € → comida 40 / 3 = 13,33 €, vino 10 / 2 = 5,00 €; bebedor 18,33 €, no bebedor 13,33 €; total repartido 49,99 € → descuadre −0,01 €.
 
 ### Modo `corregido` (reparto exacto)
 
@@ -69,7 +72,7 @@ no_bebedor     = comida_persona                    = 10,00 €
 
 La suma de los pagos individuales coincide exactamente con la cuenta: **descuadre 0,00 €**.
 
-> **Descuadre** = total repartido − total de la cuenta. En el modo corregido siempre es 0. En V1 es `precio_vino` más el error de redondeo de las cuotas.
+> **Descuadre** = total repartido − total de la cuenta. En el modo corregido siempre es 0,00 € porque los céntimos sobrantes se reparten hasta cuadrar. En `moure_v1` es solo el error de redondeo de las cuotas (positivo o negativo).
 
 Ambos modos aparecen siempre en la tarjeta **«Comparativa: Moure V1 vs corregido»**, calculados con los mismos datos, para poder auditar la diferencia.
 
@@ -197,9 +200,9 @@ py -m flask --app app run --port 5000
 
 - **Formulario precargado** con el caso del ejercicio: 6 comensales, 2 no bebedores, 80 € de cuenta y 20 € de vino. Puedes escribir importes con coma o punto (`80`, `80,50`, `1.234,56`, `1,234.56`).
 - **Bebedores de vino** se calcula en vivo a medida que escribes: `comensales − no bebedores`.
-- **Modo de cálculo**: *Corregido* (recomendado) o *Moure V1* (borrador con fallo).
+- **Modo de cálculo**: *Corregido* (recomendado) o *Moure V1 · Ajustado V1*.
 - **Casos límite y pruebas**: botones que rellenan el formulario y calculan al instante (sin guardar en el historial). Los verdes son casos válidos y los rojos lanzan las validaciones.
-- **Resultado**: resumen por grupo, aviso de «Cuadra al céntimo» o «Descuadre de X €», tabla de desglose por conceptos, desglose individual (`Persona 1 (vino): 15,00 €`, `Persona 5 (sin vino): 10,00 €`, etc.) y comparativa V1 vs corregido.
+- **Resultado**: resumen por grupo, aviso de «Cuadra al céntimo» o «Descuadre de X €», tabla de desglose por conceptos, desglose individual (`Persona 1 (vino): 15,00 €`, `Persona 5 (sin vino): 10,00 €`, etc.) y comparativa Moure V1 vs corregido.
 - **Guardar la cena en el historial**: si marcas la casilla, al calcular se guarda en MySQL la cena y sus líneas de desglose y se redirige a `/?ver=<id>#resultado` (patrón PRG, para no duplicar al recargar).
 - **Historial**: tabla con las últimas `HISTORIAL_MAX` cenas, su desglose guardado desplegable, botón **Ver** (recarga la cena en el resultado y el formulario) y **Eliminar** (POST con confirmación; borra el desglose en cascada).
 - **Exportar CSV**: descarga todo el historial en un CSV para Excel/Calc.
@@ -265,7 +268,7 @@ Cada línea de `desglose_cenas` tiene `importe_bebedores`, `importe_no_bebedores
 
 - **`diferencia_redondeo`** = lo cobrado en esa línea − lo que ese concepto aporta realmente a la cuenta.
   - En `corregido`, la comida cobra `base × comensales` (la base truncada); si sobran céntimos, la diferencia es negativa (`−0,01` o `−0,02`) y desaparece con la línea **«Ajuste de céntimos residuales»**, cuya diferencia es positiva por el mismo importe.
-  - En `moure_v1`, la línea de la cuota refleja el error de redondeo (en el caso por defecto, `6 × 13,33 = 79,98` frente a 80,00 → `−0,02`) y la línea del vino tiene como diferencia **el importe completo del vino** (`+20,00`), porque ese vino ya estaba dentro de la cuota.
+  - En `moure_v1`, la línea «Comida sin vino (ajuste V1)» refleja el error de redondeo de la cuota de comida (`comida_persona × comensales − comida_total`) y la línea «Vino (solo bebedores · V1)» el de la cuota de vino (`vino_persona × bebedores − precio_vino`).
 - La **suma de las diferencias de todas las líneas es siempre el descuadre** (`total_repartido − total_cuenta`).
 - La **suma de los totales de las líneas** (`importe_bebedores + importe_no_bebedores`) es `total_repartido`, igual a la suma de los pagos individuales.
 
@@ -274,7 +277,7 @@ Líneas que se guardan:
 | Modo | Conceptos |
 |---|---|
 | `corregido` | `Comida (reparto entre todos)`, `Vino (solo entre bebedores)` y, solo si hay céntimos sobrantes, `Ajuste de céntimos residuales` |
-| `moure_v1` | `Cuenta a partes iguales (total / comensales)`, `Vino sumado a los bebedores (precio_vino / bebedores)` |
+| `moure_v1` | `Comida sin vino (ajuste V1)`, `Vino (solo bebedores · V1)` |
 
 ---
 
@@ -386,10 +389,10 @@ Errores cubiertos en `db.py`: conexión rechazada / servidor caído (2002, 2003,
 py -m pytest -q
 ```
 
-**107 tests** en `tests/test_reparto.py` (no necesitan MySQL; prueban la lógica pura):
+**109 tests** en `tests/test_reparto.py` (no necesitan MySQL; prueban la lógica pura):
 
 - Caso por defecto en ambos modos (resultados, líneas y diferencias).
-- Fórmula literal de V1 y documentos de ejemplo.
+- Fórmula literal de Moure V1 (Ajustado V1) y documentos de ejemplo.
 - Invariantes sobre 16 combinaciones de datos en los dos modos: la suma de las personas es `total_repartido`, la suma de las líneas es `total_repartido`, la suma de las diferencias es `descuadre`, en `corregido` el descuadre es 0 y los pagos por grupo son coherentes.
 - Céntimos residuales, orden de asignación y línea de ajuste.
 - Casos límite: todos beben vino, vino 0, vino = cuenta, un solo bebedor, un solo comensal, cuenta 0, importe máximo y 500 comensales.
@@ -414,7 +417,7 @@ reparto-cuenta-moure-python-flask/
 │   └── error.html         # Páginas 404 / 405 / 500
 ├── tests/
 │   ├── __init__.py
-│   └── test_reparto.py    # 107 tests de la lógica de reparto
+│   └── test_reparto.py    # 109 tests de la lógica de reparto
 ├── schema.sql             # Base de datos, tablas, restricciones y ejemplo opcional
 ├── requirements.txt       # Flask, PyMySQL, python-dotenv, cryptography, pytest
 ├── .env.example           # Plantilla de configuración
@@ -458,6 +461,6 @@ No hay archivos JavaScript ni CSS propios: Tailwind se carga por CDN y el único
 
 ## Sobre la interpretación de `moure_v1`
 
-El borrador original del correo de Brais Moure no se ha localizado como fuente pública; por eso `moure_v1` es una **interpretación documentada y razonable** del enunciado (repartir `total / comensales` entre todos y sumar `vino / bebedores` solo a los bebedores), que reproduce el fallo de fondo: **el vino se cobra dos veces** porque ya estaba incluido en el total. Está implementada de forma aislada en `_calcular_moure_v1()` dentro de `services/reparto.py` y cubierta por tests; si se conoce una fórmula V1 distinta, solo hay que cambiar esa función y sus tests, sin tocar el modo corregido ni la interfaz.
+El enunciado original de Brais Moure no se ha localizado como fuente pública; por eso `moure_v1` es una **interpretación documentada y razonable** del mismo: se resta el vino al total antes de repartir la comida entre todos los comensales y se reparte el vino solo entre los bebedores, redondeando cada cuota a 2 decimales (`ROUND_HALF_UP`) sin repartir los céntimos sobrantes. Está implementada de forma aislada en `_calcular_moure_v1()` dentro de `services/reparto.py` y cubierta por tests; si se conoce una fórmula V1 distinta, solo hay que cambiar esa función y sus tests, sin tocar el modo corregido ni la interfaz.
 
-El modo **`corregido`** es independiente de esa interpretación: comida entre todos, vino solo entre bebedores, truncado a céntimos y reparto de los céntimos sobrantes hasta que la suma coincida exactamente con la cuenta.
+El modo **`corregido`** parte de la misma idea (comida entre todos, vino solo entre bebedores), pero trunca cada cuota a céntimos y reparte los céntimos sobrantes de uno en uno hasta que la suma coincida exactamente con la cuenta (descuadre 0,00 €).
