@@ -125,9 +125,9 @@ CASOS_LIMITE: list[dict[str, str]] = [
         "grupo": "valido",
     },
     {
-        "etiqueta": "V1 con el fallo",
+        "etiqueta": "Moure V1 ajustado",
         "detalle": "6 comensales · 2 sin vino · 80 € · vino 20 €",
-        "titulo": "Borrador V1",
+        "titulo": "Ajustado V1",
         "total": "80",
         "vino": "20",
         "comensales": "6",

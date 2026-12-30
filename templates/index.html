@@ -16,8 +16,8 @@
       Reparte la cuenta <span class="text-vino-800">sin descuadres</span>
     </h1>
     <p class="mt-2 text-[15px] leading-relaxed text-stone-600">
-      El vino se reparte solo entre quienes lo beben; la comida, entre todos. Compara el borrador
-      original de Brais Moure (V1) con el reparto corregido, revisa el desglose persona a persona
+      El vino se reparte solo entre quienes lo beben; la comida, entre todos. Compara la versión
+      ajustada de Brais Moure (V1) con el reparto corregido, revisa el desglose persona a persona
       y guarda cada cena en tu historial de MySQL.
     </p>
   </div>
@@ -148,14 +148,14 @@
                 <span class="mt-0.5 block text-xs leading-relaxed text-stone-600">Comida entre todos y vino solo entre bebedores. Cuadra al céntimo.</span>
               </span>
             </label>
-            <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-stone-200 bg-white p-3.5 transition hover:border-stone-300 has-[:checked]:border-red-400 has-[:checked]:bg-red-50/70 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-red-100">
-              <input type="radio" name="modo_calculo" value="moure_v1" class="mt-0.5 h-4 w-4 shrink-0 accent-red-600" {% if form.modo_calculo == 'moure_v1' %}checked{% endif %}>
+            <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-stone-200 bg-white p-3.5 transition hover:border-stone-300 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-50/70 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-amber-100">
+              <input type="radio" name="modo_calculo" value="moure_v1" class="mt-0.5 h-4 w-4 shrink-0 accent-amber-600" {% if form.modo_calculo == 'moure_v1' %}checked{% endif %}>
               <span class="min-w-0 flex-1">
                 <span class="flex flex-wrap items-center gap-2">
                   <span class="text-sm font-bold text-stone-900">Moure V1</span>
-                  <span class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-red-800">Borrador con fallo</span>
+                  <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">Ajustado V1</span>
                 </span>
-                <span class="mt-0.5 block text-xs leading-relaxed text-stone-600">Reproduce el borrador del correo: el vino se cobra dos veces.</span>
+                <span class="mt-0.5 block text-xs leading-relaxed text-stone-600">Resta el vino al total antes de repartir la comida; revisa redondeos y comparativa.</span>
               </span>
             </label>
           </div>
@@ -245,8 +245,8 @@
           <p class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Resultado del reparto</p>
           <h2 id="titulo-resultado" class="text-lg font-bold tracking-tight text-stone-900">{{ resultado.num_comensales }} {{ 'comensal' if resultado.num_comensales == 1 else 'comensales' }} · cuenta de {{ resultado.total_cuenta|euros }}</h2>
         </div>
-        <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold {% if resultado.modo == 'corregido' %}bg-emerald-100 text-emerald-800{% else %}bg-red-100 text-red-800{% endif %}">
-          <span class="h-1.5 w-1.5 rounded-full {% if resultado.modo == 'corregido' %}bg-emerald-600{% else %}bg-red-600{% endif %}"></span>
+        <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold {% if resultado.modo == 'corregido' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+          <span class="h-1.5 w-1.5 rounded-full {% if resultado.modo == 'corregido' %}bg-emerald-600{% else %}bg-amber-600{% endif %}"></span>
           {{ resultado.etiqueta_modo }}
         </span>
       </div>
@@ -271,11 +271,7 @@
             </p>
             <p class="mt-1.5 font-mono text-[26px] font-extrabold leading-none tracking-tight text-stone-900">{{ resultado.resumen_bebedores }}</p>
             <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              {% if resultado.modo == 'corregido' %}
-                Cada bebedor: {{ resultado.comida_por_persona|euros }} de comida + {{ resultado.vino_por_bebedor|euros }} de vino.
-              {% else %}
-                Cada bebedor: {{ resultado.comida_por_persona|euros }} de cuota + {{ resultado.vino_por_bebedor|euros }} de vino extra.
-              {% endif %}
+              Cada bebedor: {{ resultado.comida_por_persona|euros }} de comida + {{ resultado.vino_por_bebedor|euros }} de vino.
             </p>
           </div>
           <div class="rounded-xl border border-sky-100 bg-sky-50/60 p-4">
@@ -286,11 +282,7 @@
             {% if resultado.num_no_bebedores > 0 %}
             <p class="mt-1.5 font-mono text-[26px] font-extrabold leading-none tracking-tight text-stone-900">{{ resultado.resumen_no_bebedores }}</p>
             <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              {% if resultado.modo == 'corregido' %}
-                Cada no bebedor: {{ resultado.pago_no_bebedor|euros }} de comida, sin vino.
-              {% else %}
-                Cada no bebedor: {{ resultado.pago_no_bebedor|euros }} de cuota, sin vino.
-              {% endif %}
+              Cada no bebedor: {{ resultado.pago_no_bebedor|euros }} de comida, sin vino.
             </p>
             {% else %}
             <p class="mt-1.5 font-mono text-[26px] font-extrabold leading-none tracking-tight text-stone-400">—</p>
@@ -308,18 +300,14 @@
           <p><strong class="font-bold">Cuadra al céntimo.</strong> La suma de los {{ resultado.num_comensales }} pagos individuales es {{ resultado.total_repartido|euros }}, exactamente la cuenta total.</p>
         </div>
         {% else %}
-        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3.5 text-sm leading-relaxed text-red-950">
+        <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm leading-relaxed text-amber-950">
           <div class="flex items-start gap-3">
-            <svg class="mt-0.5 h-5 w-5 shrink-0 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>
             </svg>
             <div>
               <p><strong class="font-bold">Descuadre de {{ resultado.descuadre|euros_signo }}.</strong>
-                {% if resultado.precio_vino > 0 %}
-                  Entre todos se cobran {{ resultado.total_repartido|euros }}, pero la cuenta es de {{ resultado.total_cuenta|euros }}. El borrador V1 reparte la cuenta total (que ya incluye el vino) entre todos y después suma otra vez el vino a los bebedores: el vino se cobra dos veces.
-                {% else %}
-                  Entre todos se cobran {{ resultado.total_repartido|euros }} y la cuenta es de {{ resultado.total_cuenta|euros }}: la diferencia se debe al redondeo de la cuota a 2 decimales.
-                {% endif %}
+                Entre todos se cobran {{ resultado.total_repartido|euros }} y la cuenta es de {{ resultado.total_cuenta|euros }}: la diferencia se debe al redondeo a 2 decimales de lo que paga cada persona. V1 no reparte los céntimos sobrantes; el reparto corregido sí lo hace.
               </p>
               {% if resultado.modo == 'moure_v1' %}
               <form method="post" action="{{ url_for('calcular') }}" class="mt-3">
@@ -363,7 +351,7 @@
                   <th scope="row" class="px-3 py-2.5 text-left font-medium text-stone-800 sm:px-4">{{ linea.concepto }}</th>
                   <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-stone-700 sm:px-4">{{ linea.importe_bebedores|euros }}</td>
                   <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-stone-700 sm:px-4">{{ linea.importe_no_bebedores|euros }}</td>
-                  <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums sm:px-4 {% if linea.diferencia_redondeo > 0 %}font-semibold text-red-700{% elif linea.diferencia_redondeo < 0 %}font-semibold text-amber-700{% else %}text-stone-400{% endif %}">{{ linea.diferencia_redondeo|euros_signo }}</td>
+                  <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums sm:px-4 {% if linea.diferencia_redondeo > 0 %}font-semibold {% if resultado.modo == 'moure_v1' %}text-amber-700{% else %}text-red-700{% endif %}{% elif linea.diferencia_redondeo < 0 %}font-semibold text-amber-700{% else %}text-stone-400{% endif %}">{{ linea.diferencia_redondeo|euros_signo }}</td>
                   <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono font-semibold tabular-nums text-stone-900 sm:px-4">{{ linea.total|euros }}</td>
                 </tr>
                 {% endfor %}
@@ -371,7 +359,7 @@
               <tfoot class="bg-stone-50 font-bold text-stone-900">
                 <tr>
                   <td class="px-3 py-2.5 sm:px-4" colspan="3">Total repartido entre todos</td>
-                  <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums sm:px-4 {% if resultado.descuadre > 0 %}text-red-700{% elif resultado.descuadre < 0 %}text-amber-700{% else %}text-emerald-700{% endif %}">{{ resultado.descuadre|euros_signo }}</td>
+                  <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums sm:px-4 {% if resultado.descuadre != 0 %}text-amber-700{% else %}text-emerald-700{% endif %}">{{ resultado.descuadre|euros_signo }}</td>
                   <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums sm:px-4">{{ resultado.total_repartido|euros }}</td>
                 </tr>
               </tfoot>
@@ -392,7 +380,7 @@
                 {% endif %}
               </p>
             </div>
-            <span class="rounded-full px-2.5 py-1 text-[11px] font-bold {% if resultado.cuadra %}bg-emerald-100 text-emerald-800{% else %}bg-red-100 text-red-800{% endif %}">
+            <span class="rounded-full px-2.5 py-1 text-[11px] font-bold {% if resultado.cuadra %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">
               Suma: {{ resultado.total_repartido|euros }} {% if resultado.cuadra %}· = cuenta{% else %}· cuenta {{ resultado.total_cuenta|euros }}{% endif %}
             </span>
           </div>
@@ -404,9 +392,9 @@
                 <p class="text-sm font-semibold text-stone-900">Persona {{ persona.numero }} ({{ 'vino' if persona.bebe_vino else 'sin vino' }})</p>
                 <p class="mt-0.5 text-[11px] leading-snug tabular-nums text-stone-500">
                   {% if persona.bebe_vino %}
-                    {{ 'Comida' if resultado.modo == 'corregido' else 'Cuota' }} {{ persona.comida|euros }} + vino {{ persona.vino|euros }}{% if persona.ajuste > 0 %} <span class="font-semibold text-amber-700">(incl. +{{ persona.ajuste|euros }} de ajuste)</span>{% endif %}
+                    Comida {{ persona.comida|euros }} + vino {{ persona.vino|euros }}{% if persona.ajuste > 0 %} <span class="font-semibold text-amber-700">(incl. +{{ persona.ajuste|euros }} de ajuste)</span>{% endif %}
                   {% else %}
-                    {{ 'Comida' if resultado.modo == 'corregido' else 'Cuota' }} {{ persona.comida|euros }}{% if persona.ajuste > 0 %} <span class="font-semibold text-amber-700">(+{{ persona.ajuste|euros }} de ajuste)</span>{% endif %}
+                    Comida {{ persona.comida|euros }}{% if persona.ajuste > 0 %} <span class="font-semibold text-amber-700">(+{{ persona.ajuste|euros }} de ajuste)</span>{% endif %}
                   {% endif %}
                 </p>
               </div>
@@ -418,7 +406,7 @@
             {% if resultado.modo == 'corregido' %}
               Los céntimos que sobran al truncar cada cuota se asignan de uno en uno empezando por las primeras personas, para que la suma cuadre exactamente con la cuenta.
             {% else %}
-              Importes tal como los daría el borrador del correo: cada persona paga su cuota y los bebedores suman además su parte del vino.
+              Ajustado V1: la comida se reparte entre todos tras restar el vino al total y el vino solo entre los bebedores. Cada cuota se redondea a 2 decimales sin repartir los céntimos sobrantes, por eso puede aparecer un pequeño descuadre.
             {% endif %}
           </p>
         </div>
@@ -444,7 +432,7 @@
           <thead class="bg-stone-50 text-left text-[11px] uppercase tracking-wide text-stone-500">
             <tr>
               <th scope="col" class="px-3 py-2.5 font-semibold sm:px-4">Concepto</th>
-              <th scope="col" class="px-3 py-2.5 text-right font-semibold sm:px-4"><span class="text-red-700">Moure V1</span> <span class="font-medium normal-case tracking-normal text-stone-400">(borrador)</span></th>
+              <th scope="col" class="px-3 py-2.5 text-right font-semibold sm:px-4"><span class="text-amber-700">Moure V1</span> <span class="font-medium normal-case tracking-normal text-stone-400">(ajustado)</span></th>
               <th scope="col" class="px-3 py-2.5 text-right font-semibold text-emerald-700 sm:px-4">Corregido</th>
               <th scope="col" class="px-3 py-2.5 text-right font-semibold sm:px-4">Diferencia</th>
             </tr>
@@ -472,7 +460,7 @@
           <tfoot class="bg-stone-50 font-bold text-stone-900">
             <tr>
               <th scope="row" class="px-3 py-2.5 text-left sm:px-4">Descuadre frente a la cuenta</th>
-              <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums sm:px-4 {% if comparativa.v1.cuadra %}text-emerald-700{% else %}text-red-700{% endif %}">{{ comparativa.v1.descuadre|euros_signo }}</td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums sm:px-4 {% if comparativa.v1.cuadra %}text-emerald-700{% else %}text-amber-700{% endif %}">{{ comparativa.v1.descuadre|euros_signo }}</td>
               <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-emerald-700 sm:px-4">{{ comparativa.corregido.descuadre|euros_signo }}</td>
               <td class="whitespace-nowrap px-3 py-2.5 text-right font-mono tabular-nums text-stone-500 sm:px-4">—</td>
             </tr>
@@ -480,17 +468,13 @@
         </table>
       </div>
 
-      {% if comparativa.v1.descuadre > 0 and comparativa.corregido.precio_vino > 0 %}
+      {% if comparativa.v1.descuadre != 0 %}
       <p class="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
-        <strong class="font-bold">¿De dónde sale el descuadre?</strong> V1 reparte {{ comparativa.corregido.total_cuenta|euros }} (que ya incluye el vino) entre los {{ comparativa.corregido.num_comensales }} comensales y después vuelve a sumar el vino a los bebedores. Resultado: se cobran {{ comparativa.v1.total_repartido|euros }} para una cuenta de {{ comparativa.corregido.total_cuenta|euros }}; sobran {{ comparativa.v1.descuadre|euros }}.
-      </p>
-      {% elif comparativa.v1.descuadre != 0 %}
-      <p class="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-950">
-        <strong class="font-bold">Descuadre de redondeo.</strong> En este caso el borrador V1 no coincide con la cuenta por {{ comparativa.v1.descuadre|euros }}: al redondear cada cuota a 2 decimales, la suma de las partes no reproduce el total. El modo corregido reparte esos céntimos.
+        <strong class="font-bold">Descuadre de redondeo.</strong> V1 resta el vino al total, reparte la comida entre los {{ comparativa.corregido.num_comensales }} comensales y el vino solo entre los bebedores, pero redondea cada cuota a 2 decimales sin repartir los céntimos sobrantes. Por eso la suma de los pagos ({{ comparativa.v1.total_repartido|euros }}) no coincide con la cuenta ({{ comparativa.corregido.total_cuenta|euros }}): la diferencia es de {{ comparativa.v1.descuadre|euros_signo }}. El modo corregido reparte esos céntimos hasta cuadrar.
       </p>
       {% else %}
       <p class="mt-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm leading-relaxed text-emerald-950">
-        <strong class="font-bold">En este caso V1 también cuadra.</strong> Solo ocurre cuando no hay vino que duplicar o cuando el redondeo de las cuotas compensa exactamente la diferencia.
+        <strong class="font-bold">En este caso V1 cuadra al céntimo.</strong> Las divisiones de comida y vino son exactas (o el redondeo se compensa) y la suma de los pagos coincide con la cuenta, igual que en el reparto corregido.
       </p>
       {% endif %}
     </section>
@@ -500,18 +484,19 @@
     <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-card sm:p-6" aria-labelledby="titulo-como">
       <h2 id="titulo-como" class="text-base font-bold tracking-tight text-stone-900">Cómo se calcula</h2>
       <div class="mt-4 grid gap-3 sm:grid-cols-2">
-        <div class="rounded-xl border border-red-100 bg-red-50/50 p-4">
-          <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-red-800">
-            <span class="grid h-5 w-5 place-items-center rounded-full bg-red-600 text-[11px] font-extrabold text-white" aria-hidden="true">1</span>
-            Moure V1 · el borrador
+        <div class="rounded-xl border border-amber-100 bg-amber-50/50 p-4">
+          <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+            <span class="grid h-5 w-5 place-items-center rounded-full bg-amber-600 text-[11px] font-extrabold text-white" aria-hidden="true">1</span>
+            Moure V1 · ajustado
           </p>
           <div class="mt-2.5 space-y-1 font-mono text-[12.5px] leading-relaxed text-stone-800">
-            <p>cuota = total / comensales</p>
-            <p>vino = precio_vino / bebedores</p>
-            <p>bebedor = cuota + vino</p>
-            <p>no bebedor = cuota</p>
+            <p>comida = total − precio_vino</p>
+            <p>comida_persona = comida / comensales</p>
+            <p>vino_bebedor = precio_vino / bebedores</p>
+            <p>bebedor = comida_persona + vino_bebedor</p>
+            <p>no bebedor = comida_persona</p>
           </div>
-          <p class="mt-2.5 text-xs leading-relaxed text-stone-600">Tal cual el correo original. Como <code class="font-mono">total</code> ya incluye el vino, los bebedores lo pagan dos veces.</p>
+          <p class="mt-2.5 text-xs leading-relaxed text-stone-600">Resta el vino al total antes de repartir la comida. Cada cuota se redondea a 2 decimales sin repartir los céntimos sobrantes, así que puede quedar un descuadre de redondeo (positivo o negativo).</p>
         </div>
         <div class="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
           <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
@@ -529,7 +514,7 @@
         </div>
       </div>
       <p class="mt-3 text-xs leading-relaxed text-stone-500">
-        Convención: las primeras <code class="font-mono">num_bebedores</code> personas son las que beben vino y el resto no. Todos los cálculos se hacen con <code class="font-mono">Decimal</code>, nunca con <code class="font-mono">float</code>.
+        Convención: las primeras <code class="font-mono">num_bebedores</code> personas son las que beben vino y el resto no. Todos los cálculos se hacen con <code class="font-mono">Decimal</code>, nunca con <code class="font-mono">float</code>. En Moure V1 cada cuota se redondea a 2 decimales (<code class="font-mono">ROUND_HALF_UP</code>); en corregido los céntimos sobrantes se asignan de uno en uno hasta cuadrar.
       </p>
     </section>
   </div>
@@ -617,7 +602,7 @@
                       <td class="py-1 pr-2 text-stone-700">{{ linea.concepto }}</td>
                       <td class="whitespace-nowrap py-1 text-right font-mono tabular-nums text-stone-700">{{ linea.importe_bebedores|euros }}</td>
                       <td class="whitespace-nowrap py-1 text-right font-mono tabular-nums text-stone-700">{{ linea.importe_no_bebedores|euros }}</td>
-                      <td class="whitespace-nowrap py-1 text-right font-mono tabular-nums {% if linea.diferencia_redondeo != 0 %}font-semibold text-red-700{% else %}text-stone-400{% endif %}">{{ linea.diferencia_redondeo|euros_signo }}</td>
+                      <td class="whitespace-nowrap py-1 text-right font-mono tabular-nums {% if linea.diferencia_redondeo != 0 %}font-semibold {% if cena.modo_calculo == 'moure_v1' %}text-amber-700{% else %}text-red-700{% endif %}{% else %}text-stone-400{% endif %}">{{ linea.diferencia_redondeo|euros_signo }}</td>
                     </tr>
                     {% endfor %}
                   </tbody>
@@ -641,7 +626,7 @@
             </details>
           </td>
           <td class="whitespace-nowrap px-4 py-3">
-            <span class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold {% if cena.modo_calculo == 'corregido' %}bg-emerald-100 text-emerald-800{% else %}bg-red-100 text-red-800{% endif %}">{{ cena.modo_calculo|modo }}</span>
+            <span class="inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold {% if cena.modo_calculo == 'corregido' %}bg-emerald-100 text-emerald-800{% else %}bg-amber-100 text-amber-800{% endif %}">{{ cena.modo_calculo|modo }}</span>
           </td>
           <td class="whitespace-nowrap px-4 py-3 text-right">
             <span class="block font-semibold tabular-nums text-stone-900">{{ cena.num_comensales }}</span>
@@ -659,7 +644,7 @@
             <span class="block text-stone-400">—</span>
             {% endif %}
           </td>
-          <td class="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold tabular-nums {% if cena.resultado and cena.resultado.cuadra %}text-emerald-700{% elif cena.resultado %}text-red-700{% else %}text-stone-400{% endif %}">
+          <td class="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold tabular-nums {% if cena.resultado and cena.resultado.cuadra %}text-emerald-700{% elif cena.resultado %}text-amber-700{% else %}text-stone-400{% endif %}">
             {% if cena.resultado %}{{ cena.resultado.descuadre|euros_signo }}{% else %}—{% endif %}
           </td>
           <td class="whitespace-nowrap px-4 py-3 text-right">
@@ -748,3 +733,5 @@
 })();
 </script>
 {% endblock %}
+
+

@@ -510,13 +510,13 @@ def _calcular_moure_v1(
 
     lineas = [
         LineaDesglose(
-            concepto="Comida sin vino (reparto borrador V1)",
+            concepto="Comida sin vino (ajuste V1)",
             importe_bebedores=comida_persona * bebedores,
             importe_no_bebedores=comida_persona * no_bebedores,
             diferencia_redondeo=(comida_persona * comensales) - comida_total,
         ),
         LineaDesglose(
-            concepto="Vino (solo bebedores, borrador V1)",
+            concepto="Vino (solo bebedores · V1)",
             importe_bebedores=vino_persona * bebedores,
             importe_no_bebedores=CERO,
             diferencia_redondeo=(vino_persona * bebedores) - vino,
