@@ -104,8 +104,8 @@ class TestCasoPorDefecto:
         r = calcular_reparto("80", "20", 6, 2, MODO_MOURE_V1)
 
         assert [linea.concepto for linea in r.lineas] == [
-            "Comida sin vino (reparto borrador V1)",
-            "Vino (solo bebedores, borrador V1)",
+            "Comida sin vino (ajuste V1)",
+            "Vino (solo bebedores · V1)",
         ]
         comida, vino = r.lineas
         assert (comida.importe_bebedores, comida.importe_no_bebedores) == (D("40.00"), D("20.00"))
